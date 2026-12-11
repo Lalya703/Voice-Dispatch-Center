@@ -1,0 +1,302 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ЛР №4 — Голосовая диспетчерская (Вариант 04)</title>
+  <style>
+    :root {
+      --bg: #0f172a;
+      --card: #1e293b;
+      --card-hover: #263349;
+      --border: #334155;
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --accent: #38bdf8;
+      --green: #10b981;
+      --red: #ef4444;
+      --amber: #f59e0b;
+      --purple: #a855f7;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+      padding: 24px;
+    }
+    .container { max-width: 1200px; margin: 0 auto; }
+    header {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 16px;
+      padding-bottom: 20px;
+      border-bottom: 1px solid var(--border);
+      margin-bottom: 24px;
+    }
+    h1 { font-size: 1.6rem; font-weight: 700; }
+    .subtitle { color: var(--muted); font-size: 0.95rem; margin-top: 4px; }
+    .badge {
+      background: rgba(56, 189, 248, 0.15);
+      color: var(--accent);
+      border: 1px solid rgba(56, 189, 248, 0.3);
+      padding: 6px 14px;
+      border-radius: 999px;
+      font-size: 0.85rem;
+      font-weight: 600;
+    }
+    .grid-4 {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 16px;
+      margin-bottom: 24px;
+    }
+    .grid-2 {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(460px, 1fr));
+      gap: 20px;
+      margin-bottom: 24px;
+    }
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 20px;
+    }
+    .kpi-title { color: var(--muted); font-size: 0.85rem; text-transform: uppercase; letter-spacing: 0.04em; }
+    .kpi-value { font-size: 2rem; font-weight: 700; margin: 6px 0; }
+    .kpi-sub { font-size: 0.85rem; color: var(--muted); }
+    .pos { color: var(--green); }
+    .warn { color: var(--amber); }
+    h2 { font-size: 1.15rem; margin-bottom: 14px; display: flex; align-items: center; gap: 8px; }
+    table { width: 100%; border-collapse: collapse; font-size: 0.9rem; }
+    th, td { padding: 10px 12px; text-align: left; border-bottom: 1px solid var(--border); }
+    th { color: var(--muted); font-weight: 600; font-size: 0.8rem; text-transform: uppercase; }
+    .cm-table th, .cm-table td { text-align: center; }
+    .cm-table td:first-child, .cm-table th:first-child { text-align: left; font-weight: 600; }
+    .cm-diag { background: rgba(16, 185, 129, 0.25); color: #6ee7b7; font-weight: 700; border-radius: 6px; }
+    .cm-err { background: rgba(239, 68, 68, 0.2); color: #fca5a5; border-radius: 6px; }
+    .speakers { display: flex; flex-wrap: wrap; gap: 10px; }
+    .spk-chip {
+      background: #0f172a;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px 14px;
+      flex: 1 1 160px;
+    }
+    .spk-name { font-weight: 600; font-size: 0.95rem; }
+    .spk-meta { font-size: 0.8rem; color: var(--muted); margin-top: 2px; }
+    .controls {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-bottom: 16px;
+      align-items: center;
+    }
+    .btn {
+      background: #0f172a;
+      color: var(--text);
+      border: 1px solid var(--border);
+      padding: 7px 14px;
+      border-radius: 8px;
+      cursor: pointer;
+      font-size: 0.85rem;
+      transition: 0.15s;
+    }
+    .btn:hover { border-color: var(--accent); }
+    .btn.active { background: var(--accent); color: #0f172a; font-weight: 600; border-color: var(--accent); }
+    input[type="text"] {
+      background: #0f172a;
+      border: 1px solid var(--border);
+      color: var(--text);
+      padding: 7px 12px;
+      border-radius: 8px;
+      font-size: 0.85rem;
+      margin-left: auto;
+      min-width: 240px;
+    }
+    .tag {
+      display: inline-block;
+      padding: 2px 8px;
+      border-radius: 6px;
+      font-size: 0.78rem;
+      font-weight: 600;
+    }
+    .tag-new { background: rgba(56, 189, 248, 0.18); color: #7dd3fc; }
+    .tag-change { background: rgba(245, 158, 11, 0.18); color: #fcd34d; }
+    .tag-cancel { background: rgba(239, 68, 68, 0.18); color: #fca5a5; }
+    .tag-arrival { background: rgba(168, 85, 247, 0.18); color: #d8b4fe; }
+    .ok-mark { color: var(--green); font-weight: 700; }
+    .err-mark { color: var(--red); font-weight: 700; }
+    .clip-row:hover { background: var(--card-hover); }
+    .text-cell { max-width: 320px; font-size: 0.84rem; color: #cbd5e1; }
+    .insights { display: grid; gap: 12px; }
+    .insight-item {
+      background: #0f172a;
+      border-left: 3px solid var(--accent);
+      padding: 12px 16px;
+      border-radius: 0 8px 8px 0;
+      font-size: 0.9rem;
+    }
+  </style>
+</head>
+<body>
+<div class="container">
+  <header>
+    <div>
+      <h1>ЛР № 4. Голосовая диспетчерская</h1>
+      <div class="subtitle">Вариант 04 «Бронирование гостиниц» • Архитектура из 6 модулей • Vosk + TF-IDF + LogisticRegression</div>
+    </div>
+    <div class="badge">32 записи • 6 дикторов • 0 пустых ASR</div>
+  </header>
+
+  <div class="grid-4">
+    <div class="card">
+      <div class="kpi-title">Macro-F1 (Ручной текст)</div>
+      <div class="kpi-value">0.3770</div>
+      <div class="kpi-sub">Базовый прогон на эталонных текстах</div>
+    </div>
+    <div class="card">
+      <div class="kpi-title">Macro-F1 (Vosk ASR)</div>
+      <div class="kpi-value pos">0.5040</div>
+      <div class="kpi-sub">Модель vosk-model-small-ru-0.22</div>
+    </div>
+    <div class="card">
+      <div class="kpi-title">Разница (ASR − Ручной)</div>
+      <div class="kpi-value pos">+0.1270</div>
+      <div class="kpi-sub">Рост качества после распознавания</div>
+    </div>
+    <div class="card">
+      <div class="kpi-title">Смена категории</div>
+      <div class="kpi-value warn">6 / 16</div>
+      <div class="kpi-sub">Пустых расшифровок Vosk: 0</div>
+    </div>
+  </div>
+
+  <div class="card" style="margin-bottom: 24px;">
+    <h2>Команда и распределение дикторов (Train: 16 / Test: 16)</h2>
+    <div class="speakers">
+      <div class="spk-chip"><div class="spk-name">S01 — Софья</div><div class="spk-meta">Train: 6 • Test: 0</div></div>
+      <div class="spk-chip"><div class="spk-name">S02 — Влада</div><div class="spk-meta">Train: 0 • Test: 5 (новый голос)</div></div>
+      <div class="spk-chip"><div class="spk-name">S03 — Ксюша</div><div class="spk-meta">Train: 4 • Test: 1</div></div>
+      <div class="spk-chip"><div class="spk-name">S04 — Ульяна</div><div class="spk-meta">Train: 0 • Test: 5 (новый голос)</div></div>
+      <div class="spk-chip"><div class="spk-name">S05 — Доминика</div><div class="spk-meta">Train: 6 • Test: 0</div></div>
+      <div class="spk-chip"><div class="spk-name">S06 — Павел</div><div class="spk-meta">Train: 0 • Test: 5 (новый голос)</div></div>
+    </div>
+  </div>
+
+  <div class="grid-2">
+    <div class="card">
+      <h2>Матрица ошибок: Ручной текст</h2>
+      <table class="cm-table">
+        <thead>
+          <tr><th>Истина \ Предсказано</th><th>new</th><th>change</th><th>cancel</th><th>arrival</th></tr>
+        </thead>
+        <tbody>
+          <tr><td>new</td><td class="cm-diag">1</td><td class="cm-err">2</td><td>0</td><td class="cm-err">1</td></tr>
+          <tr><td>change</td><td class="cm-err">2</td><td class="cm-diag">1</td><td class="cm-err">1</td><td>0</td></tr>
+          <tr><td>cancel</td><td>0</td><td>0</td><td class="cm-diag">3</td><td class="cm-err">1</td></tr>
+          <tr><td>arrival</td><td class="cm-err">2</td><td class="cm-err">1</td><td>0</td><td class="cm-diag">1</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <div class="card">
+      <h2>Матрица ошибок: Автоматический текст (Vosk)</h2>
+      <table class="cm-table">
+        <thead>
+          <tr><th>Истина \ Предсказано</th><th>new</th><th>change</th><th>cancel</th><th>arrival</th></tr>
+        </thead>
+        <tbody>
+          <tr><td>new</td><td class="cm-diag">2</td><td class="cm-err">1</td><td>0</td><td class="cm-err">1</td></tr>
+          <tr><td>change</td><td class="cm-err">1</td><td class="cm-diag">2</td><td class="cm-err">1</td><td>0</td></tr>
+          <tr><td>cancel</td><td>0</td><td class="cm-err">1</td><td class="cm-diag">2</td><td class="cm-err">1</td></tr>
+          <tr><td>arrival</td><td class="cm-err">1</td><td class="cm-err">1</td><td>0</td><td class="cm-diag">2</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <div class="card" style="margin-bottom: 24px;">
+    <h2>Ключевые выводы эксперимента</h2>
+    <div class="insights">
+      <div class="insight-item"><strong>Пересечение лексики:</strong> Классы <code>new</code>, <code>change</code> и <code>arrival</code> содержат общие гостиничные слова («номер», «гость», «бронь», «здравствуйте»). Без лемматизации разные падежи («номеру» / «номере») воспринимаются TF-IDF как отдельные признаки.</div>
+      <div class="insight-item"><strong>Почему вырос Macro-F1 (+0.1270):</strong> В клипах <code>V04-new-B1</code> и <code>V04-change-B2</code> распознаватель Vosk исказил общие приветствия и падежные окончания («здравствуйте» → «друзья стенах», «номер» → «номере»), убрав ложные корреляции, благодаря чему ключевые маркеры («одноместные номера», «поменять») сработали точнее.</div>
+      <div class="insight-item"><strong>Проверка на новых голосах:</strong> 15 из 16 тестовых записей озвучены дикторами S02, S04 и S06, которых не было в обучающей выборке, что подтверждает устойчивость распознавания на незнакомых голосах.</div>
+    </div>
+  </div>
+
+  <div class="card">
+    <h2>Детальный разбор 16 тестовых записей</h2>
+    <div class="controls">
+      <button class="btn active" onclick="setFilter('all', this)">Все (16)</button>
+      <button class="btn" onclick="setFilter('changed', this)">Сменили класс (6)</button>
+      <button class="btn" onclick="setFilter('new', this)">new</button>
+      <button class="btn" onclick="setFilter('change', this)">change</button>
+      <button class="btn" onclick="setFilter('cancel', this)">cancel</button>
+      <button class="btn" onclick="setFilter('arrival', this)">arrival</button>
+      <input type="text" id="searchInput" placeholder="Поиск по слову или ID..." oninput="renderTable()" />
+    </div>
+    <div style="overflow-x: auto;">
+      <table>
+        <thead>
+          <tr>
+            <th>Clip ID</th>
+            <th>Истина</th>
+            <th>Ручной текст</th>
+            <th>Распознанный текст (Vosk)</th>
+            <th>Ручн. пред.</th>
+            <th>ASR пред.</th>
+          </tr>
+        </thead>
+        <tbody id="clipsBody">
+          <tr class="clip-row" data-cat="new" data-changed="1"><td><strong>V04-new-B1</strong></td><td><span class="tag tag-new">new</span></td><td class="text-cell">здравствуйте у нас тут компания из трех людей и нам каждому нужно по одноместному номеру мы остаемся всего на одну ночку типа ну нам нужны одноместные номера на каждого вот ну три одноместных номера короче</td><td class="text-cell">друзья стенах компанией из трёх людей и нам каждому нужным по одноместном она на его мастером все на одну ночку типа ну нам нужно и одноместные номера на каждого вот тут три одноместных номера короче</td><td><span class="tag tag-arrival">arrival</span> <span class="err-mark">✗</span></td><td><span class="tag tag-new">new</span> <span class="ok-mark">✓</span></td></tr>
+          <tr class="clip-row" data-cat="new" data-changed="1"><td><strong>V04-new-B2</strong></td><td><span class="tag tag-new">new</span></td><td class="text-cell">подскажите пожалуйста в каких гостиницах можно с собакой мы приезжаем с питомцем хотелось бы заранее убедиться что его примут</td><td class="text-cell">скажите пожалуйста какие гостиницах можно собакой мы приезжаем с питомцам хотелось бы заранее убедиться что его примут</td><td><span class="tag tag-change">change</span> <span class="err-mark">✗</span></td><td><span class="tag tag-arrival">arrival</span> <span class="err-mark">✗</span></td></tr>
+          <tr class="clip-row" data-cat="new" data-changed="0"><td><strong>V04-new-B3</strong></td><td><span class="tag tag-new">new</span></td><td class="text-cell">алло добрый вечер мне нужен номер на неделю и обязательно с кухней хочется готовить самим что нибудь подходящее найдётся</td><td class="text-cell">ло добрый вечер мне нужен номер на неделю обязательно с кухни и хочется готовить самим найдётся что-нибудь подходящее</td><td><span class="tag tag-change">change</span> <span class="err-mark">✗</span></td><td><span class="tag tag-change">change</span> <span class="err-mark">✗</span></td></tr>
+          <tr class="clip-row" data-cat="new" data-changed="0"><td><strong>V04-new-B4</strong></td><td><span class="tag tag-new">new</span></td><td class="text-cell">прежде чем оформлять бронь хотел а бы узнать остались ли свободные семейные номера мы едем с детьми</td><td class="text-cell">прежде чем оформлять бронь хотелось бы узнать остались ли свободной семейные номера мы идём с детьми</td><td><span class="tag tag-new">new</span> <span class="ok-mark">✓</span></td><td><span class="tag tag-new">new</span> <span class="ok-mark">✓</span></td></tr>
+          <tr class="clip-row" data-cat="change" data-changed="0"><td><strong>V04-change-B1</strong></td><td><span class="tag tag-change">change</span></td><td class="text-cell">здравствуйте у меня планы поменялись можно убрать одну ночь из моего бронирования остальные даты оставьте как есть</td><td class="text-cell">здравствуйте у меня планы поменялись можно выбрать одну ночь из моего бронирования остальные дата оставьте как есть</td><td><span class="tag tag-change">change</span> <span class="ok-mark">✓</span></td><td><span class="tag tag-change">change</span> <span class="ok-mark">✓</span></td></tr>
+          <tr class="clip-row" data-cat="change" data-changed="1"><td><strong>V04-change-B2</strong></td><td><span class="tag tag-change">change</span></td><td class="text-cell">добрый день гость просит поменять одноместный номер на двухместный с ним теперь едет ещё один человек это возможно</td><td class="text-cell">добрый день гость повысит поменять одноместном номере на двухместный с ним теперь едет ещё один человек это возможно</td><td><span class="tag tag-new">new</span> <span class="err-mark">✗</span></td><td><span class="tag tag-change">change</span> <span class="ok-mark">✓</span></td></tr>
+          <tr class="clip-row" data-cat="change" data-changed="0"><td><strong>V04-change-B3</strong></td><td><span class="tag tag-change">change</span></td><td class="text-cell">слушай забронировал номер а завтрака нет у меня утром встреча не до кафе звоню можно завтрак в бронь добавить секунду посмотрели говорят готово оплата при выезде выдохнул</td><td class="text-cell">забронировал номер а завтрака нет у меня от встречи не на кофе звоню можно завтра бронь добавить секунду посмотрели говорят готова оплата при выезде выдох</td><td><span class="tag tag-cancel">cancel</span> <span class="err-mark">✗</span></td><td><span class="tag tag-cancel">cancel</span> <span class="err-mark">✗</span></td></tr>
+          <tr class="clip-row" data-cat="change" data-changed="0"><td><strong>V04-change-B4</strong></td><td><span class="tag tag-change">change</span></td><td class="text-cell">мы с пацанами забронировали два номера нас четверо потом пятый друг нарисовался звоню надо с двух номеров на три поменять говорят есть свободный но доплата я давайте через минуту подтверждение все с местом</td><td class="text-cell">пацанами забронировали два номера нас четверо потом вдруг нарисовался звоню надо двух номеров на три поменять ли свободны но доплата давайте через пару минут утверждение все с местом</td><td><span class="tag tag-new">new</span> <span class="err-mark">✗</span></td><td><span class="tag tag-new">new</span> <span class="err-mark">✗</span></td></tr>
+          <tr class="clip-row" data-cat="cancel" data-changed="1"><td><strong>V04-cancel-B1</strong></td><td><span class="tag tag-cancel">cancel</span></td><td class="text-cell">утром смс рейс отменили а через два дня заезд звоню хочу отказаться рейс отменили девушка говорит сейчас оформим без штрафа через пять минут письмо гора с плеч</td><td class="text-cell">смс рейс отменили а через два дня заезд звоню хочу отказаться рейс отменили и девушка вырваться сейчас порно бесплатно через пять минут письмо гора с плеч</td><td><span class="tag tag-arrival">arrival</span> <span class="err-mark">✗</span></td><td><span class="tag tag-change">change</span> <span class="err-mark">✗</span></td></tr>
+          <tr class="clip-row" data-cat="cancel" data-changed="0"><td><strong>V04-cancel-B2</strong></td><td><span class="tag tag-cancel">cancel</span></td><td class="text-cell">отменил бронь в приложении а деньги не вернулись нервничаю звоню пришлите подтверждение что бронь аннулирована говорят сейчас письмо придёт пришло всё официально спокойнее стало</td><td class="text-cell">бронь приложение один к не вернули нервничаю занят пришлите подтверждение что броня аннулировании говорят сейчас письма придёт прошла спокойно стал</td><td><span class="tag tag-cancel">cancel</span> <span class="ok-mark">✓</span></td><td><span class="tag tag-cancel">cancel</span> <span class="ok-mark">✓</span></td></tr>
+          <tr class="clip-row" data-cat="cancel" data-changed="0"><td><strong>V04-cancel-B3</strong></td><td><span class="tag tag-cancel">cancel</span></td><td class="text-cell">планы поменялись решил сегодня отказаться но боюсь вдруг деньги удержат звоню если сегодня откажусь деньги удержат говорят у вас бесплатная отмена до завтра вернём всё я отлично отменяйте оформили</td><td class="text-cell">менялись решил сегодня отказаться не боюсь трудяги удержат звоню несколько свою откажусь и не ел держат говорят о нас бесплатно отменён вернёмся я отлично отменяются</td><td><span class="tag tag-cancel">cancel</span> <span class="ok-mark">✓</span></td><td><span class="tag tag-cancel">cancel</span> <span class="ok-mark">✓</span></td></tr>
+          <tr class="clip-row" data-cat="cancel" data-changed="1"><td><strong>V04-cancel-B4</strong></td><td><span class="tag tag-cancel">cancel</span></td><td class="text-cell">здравствуйте мне пришлось отменить поездку подскажите как и когда я смогу вернуть предоплату за бронь</td><td class="text-cell">здравствуйте мне прошлое отменить поиск подскажите как и когда я смогу вернуть предоплату за про</td><td><span class="tag tag-cancel">cancel</span> <span class="ok-mark">✓</span></td><td><span class="tag tag-arrival">arrival</span> <span class="err-mark">✗</span></td></tr>
+          <tr class="clip-row" data-cat="arrival" data-changed="0"><td><strong>V04-arrival-B1</strong></td><td><span class="tag tag-arrival">arrival</span></td><td class="text-cell">добрый день у меня ранний поезд поэтому хочу уточнить получится ли заселиться и забрать ключи от номера до двенадцати часов дня</td><td class="text-cell">добрый день у меня ранний поезд поэтому хочу теснить получится ли заселиться и забрать ключи от номера до двенадцати часов дня</td><td><span class="tag tag-new">new</span> <span class="err-mark">✗</span></td><td><span class="tag tag-new">new</span> <span class="err-mark">✗</span></td></tr>
+          <tr class="clip-row" data-cat="arrival" data-changed="1"><td><strong>V04-arrival-B2</strong></td><td><span class="tag tag-arrival">arrival</span></td><td class="text-cell">подскажите пожалуйста я сейчас буду выселяться но у меня еще есть пара часов до самолета можно оставить у вас чемодан на хранение</td><td class="text-cell">скажите пожалуйста сейчас я буду веселятся но у меня есть ещё пара часов до мульт можно оставить власти мы данных хранение</td><td><span class="tag tag-new">new</span> <span class="err-mark">✗</span></td><td><span class="tag tag-arrival">arrival</span> <span class="ok-mark">✓</span></td></tr>
+          <tr class="clip-row" data-cat="arrival" data-changed="0"><td><strong>V04-arrival-B3</strong></td><td><span class="tag tag-arrival">arrival</span></td><td class="text-cell">извините я зашела через второй вход и немного заблудилась подскажите как отсюда пройти к стойке регистрации</td><td class="text-cell">извините не я зашла сервис второй вход и немного заблудилась подскажите как отсюда прийти к стойке регистрации</td><td><span class="tag tag-change">change</span> <span class="err-mark">✗</span></td><td><span class="tag tag-change">change</span> <span class="err-mark">✗</span></td></tr>
+          <tr class="clip-row" data-cat="arrival" data-changed="0"><td><strong>V04-arrival-B4</strong></td><td><span class="tag tag-arrival">arrival</span></td><td class="text-cell">я завтра уезжаю очень рано утром кому или куда мне нужно будет сдать ключи от номера при выезде</td><td class="text-cell">я завтра уезжаю очень рано утром кому или куда мне нужно будет сдать ключи от номера при выезде</td><td><span class="tag tag-arrival">arrival</span> <span class="ok-mark">✓</span></td><td><span class="tag tag-arrival">arrival</span> <span class="ok-mark">✓</span></td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+
+<script>
+let currentFilter = "all";
+
+function setFilter(filter, btn) {
+  currentFilter = filter;
+  document.querySelectorAll(".controls .btn").forEach(b => b.classList.remove("active"));
+  btn.classList.add("active");
+  renderTable();
+}
+
+function renderTable() {
+  const q = document.getElementById("searchInput").value.toLowerCase();
+  document.querySelectorAll("#clipsBody tr").forEach(tr => {
+    const cat = tr.getAttribute("data-cat");
+    const changed = tr.getAttribute("data-changed") === "1";
+    const text = tr.innerText.toLowerCase();
+    let show = true;
+    if (currentFilter === "changed" && !changed) show = false;
+    if (["new", "change", "cancel", "arrival"].includes(currentFilter) && cat !== currentFilter) show = false;
+    if (q && !text.includes(q)) show = false;
+    tr.style.display = show ? "" : "none";
+  });
+}
+</script>
+</body>
+</html>

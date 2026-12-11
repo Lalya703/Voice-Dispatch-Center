@@ -1,0 +1,5 @@
+﻿true_category,new,change,cancel,arrival
+new,1,2,0,1
+change,2,1,1,0
+cancel,0,0,3,1
+arrival,2,1,0,1
